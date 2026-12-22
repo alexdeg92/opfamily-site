@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>TikTok authorization | OPERATION: FAMILY Publisher</title>
+<link rel="icon" href="../../favicon.png"><link rel="stylesheet" href="../../assets/site.css"></head>
+<body><main class="wrap"><div class="card">
+<header class="top"><img src="../../assets/logo.jpg" alt="" width="56" height="56"><span><strong>OPERATION: FAMILY Publisher</strong></span></header>
+<h1>TikTok authorization</h1>
+<div id="status" class="status">Reading response...</div>
+<p id="detail" class="muted"></p>
+<div id="okbox" hidden>
+<textarea id="url" class="urlbox" readonly rows="4" aria-label="Full address"></textarea>
+<button id="copy" class="copy" type="button">Copy</button>
+</div>
+<p class="muted">Nothing on this page is sent anywhere. The code stays in your browser until you paste it.</p>
+</div></main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var code=q.get('code'), err=q.get('error'), errd=q.get('error_description');
+  var st=document.getElementById('status'), det=document.getElementById('detail');
+  if(err){
+    st.textContent='Authorization failed: '+err; st.className='status err';
+    det.textContent=errd||'';
+  } else if(code){
+    st.textContent='Authorized \u2705. Copy this whole address and paste it to Timmy';
+    st.className='status ok';
+    det.textContent=q.get('state')?('State: '+q.get('state')):'';
+    var box=document.getElementById('okbox'), u=document.getElementById('url'), b=document.getElementById('copy');
+    box.hidden=false; u.value=location.href;
+    b.addEventListener('click',function(){
+      var done=function(){b.textContent='Copied \u2713';setTimeout(function(){b.textContent='Copy';},2500);};
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(location.href).then(done,function(){u.select();document.execCommand('copy');done();});}
+      else{u.focus();u.select();document.execCommand('copy');done();}
+    });
+  } else {
+    st.textContent='No authorization code in this address.'; st.className='status err';
+    det.textContent='Start the TikTok sign-in again from Timmy.';
+  }
+})();
+</script>
+</body></html>
