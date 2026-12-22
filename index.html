@@ -5,10 +5,18 @@
 <img class="logo" src="assets/logo.jpg" alt="OPERATION: FAMILY logo" width="160" height="160">
 <h1>OPERATION: FAMILY Publisher</h1>
 <p>OPERATION: FAMILY Publisher is a personal tool used by the creator of the animated series OPERATION: FAMILY. It uploads the creator's own animated episodes and Shorts to the creator's own TikTok account. It is not a public service: no one else can sign in, and it does not access anyone else's account or content.</p>
+<div class="actions">
+<button id="connect" class="primary" type="button">Connect TikTok</button>
+<a class="secondary" href="post/">Post a video</a>
+</div>
+<p id="connectmsg" class="muted" hidden></p>
 <ul class="links">
 <li><a href="https://www.youtube.com/playlist?list=PLEZsuxoJFJk8">Watch Season 1 on YouTube</a></li>
 <li><a href="terms/">Terms of Service</a></li>
 <li><a href="privacy/">Privacy Policy</a></li>
 </ul>
 <footer class="muted">Contact: <a href="mailto:timmy@perroquet.io">timmy@perroquet.io</a></footer>
-</div></main></body></html>
+</div></main>
+<script src="assets/local-api.js"></script>
+<script>document.getElementById('connect').addEventListener('click',function(){connectTikTok(this,document.getElementById('connectmsg'));});</script>
+</body></html>

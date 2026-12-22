@@ -7,12 +7,14 @@
 <h1>TikTok authorization</h1>
 <div id="status" class="status">Reading response...</div>
 <p id="detail" class="muted"></p>
+<div id="connected" hidden><a class="primary" href="../../post/">Continue to posting</a></div>
 <div id="okbox" hidden>
 <textarea id="url" class="urlbox" readonly rows="4" aria-label="Full address"></textarea>
 <button id="copy" class="copy" type="button">Copy</button>
 </div>
-<p class="muted">Nothing on this page is sent anywhere. The code stays in your browser until you paste it.</p>
+<p class="muted" id="foot">The code is only sent to the publisher service on your own computer, which finishes the sign-in with TikTok.</p>
 </div></main>
+<script src="../../assets/local-api.js"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search);
@@ -22,6 +24,22 @@
     st.textContent='Authorization failed: '+err; st.className='status err';
     det.textContent=errd||'';
   } else if(code){
+    st.textContent='Finishing sign-in...';
+    publisherFetch('/api/auth/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:location.href})})
+    .then(function(j){
+      st.textContent='Connected to TikTok'+(j.nickname?(' as '+j.nickname):'');st.className='status ok';
+      det.textContent='Permissions granted: '+(j.scope||'').split(',').join(', ');
+      document.getElementById('connected').hidden=false;
+      history.replaceState(null,'',location.pathname);
+    }).catch(function(e){
+      if(/Failed to fetch|NetworkError|Load failed/i.test(String(e.message||e))){ manual(); }
+      else { st.textContent='Sign-in could not be completed'; st.className='status err'; det.textContent=String(e.message||e); }
+    });
+  } else {
+    st.textContent='No authorization code in this address.'; st.className='status err';
+    det.textContent='Start the TikTok sign-in again from the home page.';
+  }
+  function manual(){
     st.textContent='Authorized \u2705. Copy this whole address and paste it to Timmy';
     st.className='status ok';
     det.textContent=q.get('state')?('State: '+q.get('state')):'';
@@ -32,9 +50,6 @@
       if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(location.href).then(done,function(){u.select();document.execCommand('copy');done();});}
       else{u.focus();u.select();document.execCommand('copy');done();}
     });
-  } else {
-    st.textContent='No authorization code in this address.'; st.className='status err';
-    det.textContent='Start the TikTok sign-in again from Timmy.';
   }
 })();
 </script>
